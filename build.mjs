@@ -1,6 +1,6 @@
 // Builds the MFL Workshop site into ./dist. No dependencies: run `node build.mjs`.
 // Edit content in src/data/*.json and src/config.json, then rebuild.
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 const SRC = "src", OUT = "dist";
@@ -8,16 +8,24 @@ const read = p => readFileSync(join(SRC, p), "utf8");
 const json = p => JSON.parse(read(p));
 const config = json("config.json");
 const tools = json("data/tools.json");
-const shop = json("data/shop.json");
+// Shop: one JSON file per item in src/data/shop/, edited through Pages CMS (.pages.yml) or by hand.
+// Drafts are left out entirely. The file name is the fallback slug.
+const shop = readdirSync(join(SRC, "data/shop")).filter(f => f.endsWith(".json"))
+  .map(f => { const i = json("data/shop/" + f); return { ...i, slug: i.slug || f.replace(/\.json$/, "") }; })
+  .filter(i => i.status !== "draft");
 
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const abs = p => config.siteUrl.replace(/\/$/, "") + p;
-const fmtDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = d => new Date(String(d).slice(0, 10) + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 const isExt = u => /^https?:/.test(u || "");
 
 const TYPES = { all: "All tools", paste: "Paste and generate", plan: "Planning", cover: "Cover work", other: "Other" };
-const isFree = i => i.price === "free";
-const isReady = i => (isFree(i) && i.file) || (!isFree(i) && i.payhipUrl);
+// Pages CMS saves uploads as "/images/x.png"; older entries may hold just "x.png". Keep the file name only.
+const fname = p => String(p || "").split("/").pop();
+const isFree = i => i.type === "free" || i.price === "free";
+const isReady = i => i.status !== "soon" && (isFree(i) ? !!i.file : !!i.payhipUrl);
+const byNewest = (a, b) => String(b.added || "").localeCompare(String(a.added || ""));
+const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.title).localeCompare(String(b.title));
 
 const ICONS = {
   paste: '<path d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z"/><path d="M8 6H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="M9 12h6M9 16h4"/>',
@@ -148,7 +156,7 @@ function shopCard(i) {
   const free = isFree(i), ready = isReady(i);
   const href = ready ? `/shop/${i.slug}/` : "";
   const art = i.image
-    ? `<div class="cover-art has-img" aria-hidden="true"><img src="/images/${esc(i.image)}" alt="" loading="lazy"></div>`
+    ? `<div class="cover-art has-img" aria-hidden="true"><img src="/images/${esc(fname(i.image))}" alt="" loading="lazy"></div>`
     : `<div class="cover-art" aria-hidden="true"><span>${esc(i.title)}</span></div>`;
   const label = free ? `<span class="badge b-free">Free resource</span>` : ready ? `<span class="price">${esc(i.price)}</span>` : `<span class="price">Price to follow</span><span class="badge b-soon">Coming soon</span>`;
   const tags = [i.language, i.years, i.topic].filter(Boolean);
@@ -219,7 +227,7 @@ const shopBody = `  <section class="phead gutter">
   <section class="gutter" aria-label="Resources" style="padding-top:24px">
     <div class="wide" style="display:flex;flex-direction:column;gap:20px">
       ${hasFree && hasPaid ? chips([["all", "All"], ["free", "Free"], ["paid", "Paid"]], "Filter resources") : ""}
-      <div class="shopgrid">${[...shop.filter(isFree), ...shop.filter(i => !isFree(i))].map(shopCard).join("\n")}</div>
+      <div class="shopgrid">${[...shop.filter(isFree).sort(byNewest), ...shop.filter(i => !isFree(i)).sort(byOrder)].map(shopCard).join("\n")}</div>
     </div>
   </section>
 ${signup()}`;
@@ -228,25 +236,25 @@ page("/shop/", { title: "Shop", nav: "shop", description: "Free and paid Spanish
 // One page per ready item
 for (const i of shop.filter(isReady)) {
   const free = isFree(i);
-  const facts = [["For", i.years], ["Pages", i.pages && `${i.pages}, including an answer page`], ["Format", free ? "PDF, ready to print" : i.format], ["Added", i.added && fmtDate(i.added)]].filter(f => f[1]);
+  const facts = [["For", i.years], ["Pages", i.pages && `${i.pages}${i.answers ? ", including an answer page" : ""}`], ["Format", free ? "PDF, ready to print" : i.format], ["Added", i.added && fmtDate(i.added)]].filter(f => f[1]);
   const body = `  <section class="gutter" style="padding-block:40px 24px">
     <div class="wide" style="display:flex;flex-direction:column;gap:24px">
       <p class="crumbs"><a href="/shop/">Shop</a> › ${esc(i.title)}</p>
       <div class="detail">
-        <div class="preview">${i.image ? `<img src="/images/${esc(i.image)}" alt="First page of ${esc(i.title)}">` : ""}</div>
+        <div class="preview">${i.image ? `<img src="/images/${esc(fname(i.image))}" alt="First page of ${esc(i.title)}">` : ""}</div>
         <div class="info">
           <div class="chips">${free ? '<span class="badge b-free">Free resource</span>' : ""}${[i.language, i.level, i.topic].filter(Boolean).map(t => `<span>${esc(t)}</span>`).join("")}</div>
           <h1 class="h1">${esc(i.title)}</h1>
           ${i.summary ? `<p class="lead">${esc(i.summary)}</p>` : ""}
           <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-          <div class="actions">${free ? `<a class="btn btn-primary" href="/files/${esc(i.file)}" download data-track="resource_downloaded" data-item="${esc(i.slug)}">Download free PDF</a>` : `<a class="btn btn-primary" href="${esc(i.payhipUrl)}" data-track="buy_clicked" data-item="${esc(i.slug)}" data-price="${esc(i.price)}">Buy for ${esc(i.price)}</a>`}<a class="btn btn-secondary" href="/shop/">Back to the shop</a></div>
+          <div class="actions">${free ? `<a class="btn btn-primary" href="/files/${esc(fname(i.file))}" download data-track="resource_downloaded" data-item="${esc(i.slug)}">Download free PDF</a>` : `<a class="btn btn-primary" href="${esc(i.payhipUrl)}" data-track="buy_clicked" data-item="${esc(i.slug)}" data-price="${esc(i.price)}">Buy for ${esc(i.price)}</a>`}<a class="btn btn-secondary" href="/shop/">Back to the shop</a></div>
           ${free ? `<p class="note-box">Free to use and copy in your own classroom and school. Please do not sell it or upload it to other sites.</p>` : ""}
         </div>
       </div>
     </div>
   </section>
 ${signup()}`;
-  page(`/shop/${i.slug}/`, { title: i.title, nav: "shop", description: `${free ? "Free" : ""} ${i.language || ""} resource for ${i.years || "teachers"}. ${i.summary || ""}`.trim(), image: i.image ? `/images/${i.image}` : "", body });
+  page(`/shop/${i.slug}/`, { title: i.title, nav: "shop", description: `${free ? "Free" : ""} ${i.language || ""} resource for ${i.years || "teachers"}. ${i.summary || ""}`.trim(), image: i.image ? `/images/${fname(i.image)}` : "", body });
 }
 
 // Blog

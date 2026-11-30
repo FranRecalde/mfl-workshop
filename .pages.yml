@@ -1,0 +1,153 @@
+# Pages CMS settings: the owner form for the shop. Sign in at https://app.pagescms.org
+# Every Save is a commit to main, and Cloudflare rebuilds the site about a minute later.
+
+media:
+  - name: images
+    label: Thumbnails
+    input: src/images
+    output: /images
+    extensions: [png, jpg, jpeg, webp]
+    rename: safe
+  - name: files
+    label: PDFs
+    input: src/files
+    output: /files
+    extensions: [pdf]
+    rename: safe
+
+content:
+  - name: shop
+    label: Shop
+    type: collection
+    path: src/data/shop
+    format: json
+    filename: '{fields.slug}.json'
+    view:
+      primary: title
+      fields: [title, type, status, added]
+      sort: [added, title]
+      default:
+        sort: added
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+
+      - name: slug
+        label: Web address
+        description: "Lower case words joined by hyphens, e.g. family-members-gap-fill. The page will be themflworkshop.co.uk/shop/<this>/. Don't change it once the resource has been shared."
+        type: string
+        required: true
+        pattern:
+          regex: '^[a-z0-9]+(-[a-z0-9]+)*$'
+          message: Use lower case letters, numbers and hyphens only, no spaces.
+
+      - name: type
+        label: Free or paid
+        type: select
+        required: true
+        default: free
+        options:
+          values:
+            - value: free
+              label: Free (PDF downloads from the site)
+            - value: paid
+              label: Paid (Buy button goes to Payhip)
+
+      - name: status
+        label: Status
+        description: "Live shows it in the shop. Coming soon shows the card without a page. Draft hides it completely."
+        type: select
+        required: true
+        default: live
+        options:
+          values:
+            - value: live
+              label: Live
+            - value: soon
+              label: Coming soon
+            - value: draft
+              label: Draft (hidden)
+
+      - name: summary
+        label: Summary
+        description: One or two sentences on what it is and what pupils do.
+        type: text
+
+      - name: image
+        label: Thumbnail
+        description: Shown on the shop card, the resource page and Facebook/WhatsApp previews. 1200 x 630 PNG works best.
+        type: image
+        options:
+          media: images
+
+      - name: file
+        label: PDF (free resources)
+        description: The file teachers download. Leave empty for paid packs.
+        type: file
+        options:
+          media: files
+          extensions: [pdf]
+
+      - name: price
+        label: Price (paid packs)
+        description: "For example £4. Leave empty for free resources."
+        type: string
+
+      - name: payhipUrl
+        label: Payhip link (paid packs)
+        description: The product's link from Payhip. A paid pack only goes live once this is filled in.
+        type: string
+
+      - name: language
+        label: Language
+        type: string
+        default: Spanish
+
+      - name: level
+        label: Key stage
+        type: string
+        default: KS3
+
+      - name: years
+        label: Year groups
+        description: For example Years 7 to 9
+        type: string
+
+      - name: topic
+        label: Topic
+        type: string
+
+      - name: pages
+        label: Number of pages
+        type: number
+
+      - name: answers
+        label: Includes an answer page
+        type: boolean
+        default: true
+
+      - name: format
+        label: Format (paid packs)
+        description: For example PDF and editable Word files. Free resources always say PDF, ready to print.
+        type: string
+
+      - name: added
+        label: Date added
+        description: Newest free resources show first.
+        type: date
+        options:
+          format: yyyy-MM-dd
+
+      - name: order
+        label: Position (paid packs)
+        description: 1 shows first among the paid packs. Leave empty to sort by title.
+        type: number
+
+      - name: includes
+        label: What's included
+        description: Short bullet points, shown on the shop card.
+        type: string
+        list: true
