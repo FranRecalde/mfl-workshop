@@ -10,38 +10,27 @@ The site is plain HTML, built by a small script with no dependencies, and hosted
 |---|---|
 | Site name, domain, Substack, Easy Cover link | `src/config.json` |
 | Tool cards | `src/data/tools.json` |
-| Shop: free resources and paid packs | `src/data/shop.json` plus the files in `src/files/` and `src/images/` |
+| Shop: free resources and paid packs | The Pages CMS form (see below), or `src/data/shop/*.json` plus `src/files/` and `src/images/` |
 | Page text (home, tools, blog) | `src/pages/*.html` |
 | Colours and layout | `src/assets/site.css` |
 | Activity maker | `src/assets/activity-maker.js` |
 
 Every live tool gets its own page at `/tools/<slug>/`, and every shop item that is ready gets its own page at `/shop/<slug>/` with its own Facebook and WhatsApp preview picture. Old `/resources/` links redirect to `/shop/`.
 
-## Add a free resource
+## Add a resource (the owner form)
 
-1. Put the PDF in `src/files/` and a preview picture (1200 x 630 PNG works best for Facebook) in `src/images/`.
-2. Add an entry to `src/data/shop.json` with `"price": "free"`:
+Resources are added through **Pages CMS**, a form that saves straight to this repo.
 
-```json
-{
-  "slug": "family-members-gap-fill",
-  "title": "Family members gap fill",
-  "summary": "One or two sentences that say what it is and what pupils do.",
-  "language": "Spanish",
-  "level": "KS3",
-  "years": "Year 7",
-  "topic": "Family",
-  "pages": 2,
-  "file": "family-members-gap-fill.pdf",
-  "image": "family-members-gap-fill.png",
-  "added": "2026-11-12",
-  "price": "free"
-}
-```
+1. Go to https://app.pagescms.org and sign in with GitHub. The first time, install the Pages CMS GitHub app on this repo when it asks.
+2. Open **mfl-workshop**, then **Shop**, then **Add an entry**.
+3. Fill in the form: title, web address, Free or paid, status, summary, thumbnail and (for free resources) the PDF.
+4. Click **Save**. Cloudflare rebuilds the site in about a minute.
 
-3. Commit to `main`. Cloudflare rebuilds the site in about a minute.
+The link to share is `https://themflworkshop.co.uk/shop/<web address>/`.
 
-The link to share is `https://themflworkshop.co.uk/shop/family-members-gap-fill/`.
+Status: **Live** shows it in the shop, **Coming soon** shows the card without a page, **Draft** hides it completely. A free resource only gets a page once it has a PDF. A paid pack only gets one once it has a Payhip link.
+
+The form is described in `.pages.yml`. Each resource is one file in `src/data/shop/`, uploads go to `src/files/` (PDFs) and `src/images/` (thumbnails). You can still edit those files by hand. To let someone else add resources, invite them by email from Pages CMS; they do not need a GitHub account.
 
 ## Add a tool
 
@@ -49,7 +38,7 @@ Add an entry to `src/data/tools.json` with a `slug`, `name`, `type` (`paste`, `p
 
 ## Sell a pack
 
-Create the product on Payhip. In `src/data/shop.json`, set that pack's `price` (for example `"£4"`) and paste its link into `payhipUrl`. The card then links to its own page with a Buy button.
+Create the product on Payhip and upload the files there. Then, in the form, set **Free or paid** to Paid, fill in the price (for example `£4`) and paste the Payhip link. Set the status to Live. The card then links to its own page with a Buy button that goes to Payhip.
 
 ## Preview on your computer
 
