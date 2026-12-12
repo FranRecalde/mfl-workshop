@@ -10,7 +10,9 @@ const config = json("config.json");
 const tools = json("data/tools.json");
 // Shop: one JSON file per item in src/data/shop/, edited through Pages CMS (.pages.yml) or by hand.
 // Drafts are left out entirely. The file name is the fallback slug.
-const shop = readdirSync(join(SRC, "data/shop")).filter(f => f.endsWith(".json"))
+// Git drops empty folders, so the folder is missing when every item has been deleted.
+const shopDir = join(SRC, "data/shop");
+const shop = (existsSync(shopDir) ? readdirSync(shopDir) : []).filter(f => f.endsWith(".json"))
   .map(f => { const i = json("data/shop/" + f); return { ...i, slug: i.slug || f.replace(/\.json$/, "") }; })
   .filter(i => i.status !== "draft");
 
@@ -23,6 +25,19 @@ const TYPES = { all: "All tools", paste: "Paste and generate", plan: "Planning",
 // Pages CMS saves uploads as "/images/x.png"; older entries may hold just "x.png". Keep the file name only.
 const fname = p => String(p || "").split("/").pop();
 const isFree = i => i.type === "free" || i.price === "free";
+// What a free download is, from its file extension: the button text and the format line.
+// HTML resources open in a new tab instead of downloading.
+const FILE_KINDS = {
+  pdf: { button: "Download free PDF", format: "PDF, ready to print" },
+  doc: { button: "Download free Word file", format: "Word document, editable" },
+  docx: { button: "Download free Word file", format: "Word document, editable" },
+  ppt: { button: "Download free PowerPoint", format: "PowerPoint, editable" },
+  pptx: { button: "Download free PowerPoint", format: "PowerPoint, editable" },
+  html: { button: "Open the free resource", format: "Interactive page, works in the browser", open: true },
+  htm: { button: "Open the free resource", format: "Interactive page, works in the browser", open: true },
+  zip: { button: "Download free files (zip)", format: "Zip folder of files" },
+};
+const fileKind = i => FILE_KINDS[(fname(i.file).split(".").pop() || "").toLowerCase()] || { button: "Download free resource", format: "" };
 const isReady = i => i.status !== "soon" && (isFree(i) ? !!i.file : !!i.payhipUrl);
 const byNewest = (a, b) => String(b.added || "").localeCompare(String(a.added || ""));
 const byOrder = (a, b) => (a.order ?? 999) - (b.order ?? 999) || String(a.title).localeCompare(String(b.title));
@@ -227,6 +242,7 @@ const shopBody = `  <section class="phead gutter">
   <section class="gutter" aria-label="Resources" style="padding-top:24px">
     <div class="wide" style="display:flex;flex-direction:column;gap:20px">
       ${hasFree && hasPaid ? chips([["all", "All"], ["free", "Free"], ["paid", "Paid"]], "Filter resources") : ""}
+      ${shop.length ? "" : `<p class="lead muted">New resources are on the way. Check back soon.</p>`}
       <div class="shopgrid">${[...shop.filter(isFree).sort(byNewest), ...shop.filter(i => !isFree(i)).sort(byOrder)].map(shopCard).join("\n")}</div>
     </div>
   </section>
@@ -236,7 +252,7 @@ page("/shop/", { title: "Shop", nav: "shop", description: "Free and paid Spanish
 // One page per ready item
 for (const i of shop.filter(isReady)) {
   const free = isFree(i);
-  const facts = [["For", i.years], ["Pages", i.pages && `${i.pages}${i.answers ? ", including an answer page" : ""}`], ["Format", free ? "PDF, ready to print" : i.format], ["Added", i.added && fmtDate(i.added)]].filter(f => f[1]);
+  const facts = [["For", i.years], ["Pages", i.pages && `${i.pages}${i.answers ? ", including an answer page" : ""}`], ["Format", free ? (i.format || fileKind(i).format) : i.format], ["Added", i.added && fmtDate(i.added)]].filter(f => f[1]);
   const body = `  <section class="gutter" style="padding-block:40px 24px">
     <div class="wide" style="display:flex;flex-direction:column;gap:24px">
       <p class="crumbs"><a href="/shop/">Shop</a> › ${esc(i.title)}</p>
@@ -247,7 +263,7 @@ for (const i of shop.filter(isReady)) {
           <h1 class="h1">${esc(i.title)}</h1>
           ${i.summary ? `<p class="lead">${esc(i.summary)}</p>` : ""}
           <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
-          <div class="actions">${free ? `<a class="btn btn-primary" href="/files/${esc(fname(i.file))}" download data-track="resource_downloaded" data-item="${esc(i.slug)}">Download free PDF</a>` : `<a class="btn btn-primary" href="${esc(i.payhipUrl)}" data-track="buy_clicked" data-item="${esc(i.slug)}" data-price="${esc(i.price)}">Buy for ${esc(i.price)}</a>`}<a class="btn btn-secondary" href="/shop/">Back to the shop</a></div>
+          <div class="actions">${free ? `<a class="btn btn-primary" href="/files/${esc(fname(i.file))}" ${fileKind(i).open ? 'target="_blank" rel="noopener"' : "download"} data-track="resource_downloaded" data-item="${esc(i.slug)}">${fileKind(i).button}</a>` : `<a class="btn btn-primary" href="${esc(i.payhipUrl)}" data-track="buy_clicked" data-item="${esc(i.slug)}" data-price="${esc(i.price)}">Buy for ${esc(i.price)}</a>`}<a class="btn btn-secondary" href="/shop/">Back to the shop</a></div>
           ${free ? `<p class="note-box">Free to use and copy in your own classroom and school. Please do not sell it or upload it to other sites.</p>` : ""}
         </div>
       </div>
