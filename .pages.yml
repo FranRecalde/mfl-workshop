@@ -9,10 +9,10 @@ media:
     extensions: [png, jpg, jpeg, webp]
     rename: safe
   - name: files
-    label: PDFs
+    label: Downloads
     input: src/files
     output: /files
-    extensions: [pdf]
+    extensions: [pdf, doc, docx, ppt, pptx, html, htm, zip]
     rename: safe
 
 content:
@@ -52,7 +52,7 @@ content:
         options:
           values:
             - value: free
-              label: Free (PDF downloads from the site)
+              label: Free (download from the site)
             - value: paid
               label: Paid (Buy button goes to Payhip)
 
@@ -84,12 +84,12 @@ content:
           media: images
 
       - name: file
-        label: PDF (free resources)
-        description: The file teachers download. Leave empty for paid packs.
+        label: Download file (free resources)
+        description: "The file teachers get: PDF, Word, PowerPoint, an HTML page or a zip. The button and format on the page follow the file type. Leave empty for paid packs."
         type: file
         options:
           media: files
-          extensions: [pdf]
+          extensions: [pdf, doc, docx, ppt, pptx, html, htm, zip]
 
       - name: price
         label: Price (paid packs)
@@ -130,8 +130,8 @@ content:
         default: true
 
       - name: format
-        label: Format (paid packs)
-        description: For example PDF and editable Word files. Free resources always say PDF, ready to print.
+        label: Format
+        description: "For example PDF and editable Word files. Optional for free resources: left empty, it is worked out from the file type."
         type: string
 
       - name: added
