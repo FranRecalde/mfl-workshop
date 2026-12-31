@@ -279,7 +279,8 @@ page("/blog/", { title: "Blog", nav: "blog", description: "Practical writing on 
 // Privacy
 page("/privacy/", { title: "Privacy", nav: "", description: `How ${config.siteName} handles your information.`, body: `  <section class="phead gutter"><div class="wide" style="max-width:760px;display:flex;flex-direction:column;gap:16px">
     <h1 class="h1">Privacy</h1>
-    <p class="lead">The free tools on ${esc(config.siteName)} run in your browser. Nothing you paste into a tool is sent to us or stored by us.</p>
+    <p class="lead">The free tools on ${esc(config.siteName)} run in your browser. We do not keep the lists, sentences or files you put into them.</p>
+    <p>Some tools can look for pictures. When you use this, the search words are sent to picture libraries such as ARASAAC, Pixabay, Wikimedia Commons and Openverse. In Framer, Pixabay searches and some picture downloads pass through our own service first. It keeps the results of each Pixabay search for up to a day, so repeat searches are quicker.</p>
     <p>Free downloads need no account and no email address. If you subscribe to the email list, that sign up is handled by Substack under its own privacy policy. Purchases are handled by our shop provider under its own policy.</p>
     <p>Do not paste pupil names or other personal data into any tool.</p>
     ${config.posthogKey ? `<h2 class="h3" id="cookies">Cookies and analytics</h2>
