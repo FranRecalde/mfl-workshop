@@ -50,13 +50,23 @@
     "thumb": "magic-storybook-card.png"
   },
   {
-    "name": "Sentence Builder Maker",
+    "name": "Framer",
     "type": "paste",
-    "status": "soon",
-    "desc": "Build a sentence builder grid from your chosen structures, ready to display or print.",
-    "paste": "your structures",
-    "get": "a printable sentence builder",
-    "slug": "sentence-builder-maker"
+    "status": "live",
+    "url": "https://framer.themflworkshop.co.uk",
+    "desc": "Turn a vocabulary list into a sentence builder with pictures, sound and class games, then export a full PowerPoint lesson. For Spanish, French and German.",
+    "paste": "phrases with their English",
+    "get": "a sentence builder and lesson slides",
+    "slug": "framer",
+    "how": [
+      "Choose Spanish, French or German and paste your phrases with their English.",
+      "Pick a suggested sentence frame, then move or add any phrases left in the word bank.",
+      "Add pictures and check that each one fits.",
+      "Show it in class with sound and games, or export it to PowerPoint."
+    ],
+    "note": "Your frames are saved in your own browser. When you look for pictures, the search words are sent to picture libraries: ARASAAC, Pixabay, Wikimedia Commons and Openverse.",
+    "icon": "pictures",
+    "image": "framer.png"
   },
   {
     "name": "Morning Retrieval",
