@@ -236,7 +236,7 @@ const shopBody = `  <section class="phead gutter">
     <div class="wide">
       <span class="over">Shop</span>
       <h1 class="h1">Resources ready for Monday</h1>
-      <p class="lead muted">Free resources to download now, and paid packs for Spanish teaching and GCSE revision. Free resources need no account and no email.</p>
+      <p class="lead muted">Free resources for French, German and Spanish teachers to download now. No account and no email needed.</p>
     </div>
   </section>
   <section class="gutter" aria-label="Resources" style="padding-top:24px">
@@ -247,7 +247,7 @@ const shopBody = `  <section class="phead gutter">
     </div>
   </section>
 ${signup()}`;
-page("/shop/", { title: "Shop", nav: "shop", description: "Free and paid Spanish teaching resources for KS3 and GCSE: sentence builders, worksheets and revision packs.", body: shopBody, scripts: hasFree && hasPaid ? filterScript : "" });
+page("/shop/", { title: "Shop", nav: "shop", description: "Free French, German and Spanish teaching resources for KS3 and GCSE: sounds boards, worksheets, posters and trackers.", body: shopBody, scripts: hasFree && hasPaid ? filterScript : "" });
 
 // One page per ready item
 for (const i of shop.filter(isReady)) {
